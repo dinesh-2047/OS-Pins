@@ -1,40 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { Plus, Share2, Download, Pencil, Upload } from "lucide-react";
+import { Plus, Share2, Pencil, Upload } from "lucide-react";
 import { useBoard, Modal } from "@/components/Shell";
 import { Board } from "@/components/Board";
 import Import from "@/components/Import";
+import Share from "@/components/Share";
+import { Sticker } from "@/components/Sticker";
 import { themes } from "@/lib/pins.mjs";
 export default function Profile() {
-  const { board, user, guest, setGuest, disabled, update } = useBoard(),
-    [modal, open] = useState(""),
-    [notice, message] = useState("");
-  const close = () => {
-    open("");
-    message("");
-  };
-  const url =
-    modal === "share"
-      ? location.origin +
-        (board.published && user
-          ? "/u/" + user.login
-          : "/share#" + encodeURIComponent(JSON.stringify(board)))
-      : "";
-  async function download() {
-    try {
-      const { toPng } = await import("html-to-image");
-      const a = document.createElement("a");
-      a.download = "os-pins.png";
-      a.href = await toPng(document.getElementById("board"), {
-        pixelRatio: 2,
-        filter: (node) => !node.classList?.contains("controls"),
-      });
-      a.click();
-    } catch {
-      message("Image export failed. Please try again.");
-    }
-  }
+  const { board, user, awards, guest, setGuest, disabled, update } = useBoard(),
+    [modal, open] = useState("");
+  const close = () => open("");
   return (
     <section className="wrap page">
       <div className="between">
@@ -88,12 +65,56 @@ export default function Profile() {
           Copy guest pins to this board
         </button>
       )}
+      <div className="identity">
+        <h2>{board.name || user?.login || "My pinboard"}</h2>
+        {board.bio && <p>{board.bio}</p>}
+      </div>
       <Board
+        awards={awards}
         board={board}
         login={user?.login}
         edit={update}
         disabled={disabled}
       />
+      <div className="between vault">
+        <h2>
+          Earned badges <small>{awards.length}</small>
+        </h2>
+        <Link className="btn" href="/studio">
+          Create badge →
+        </Link>
+      </div>
+      {!awards.length ? (
+        <p>
+          Claim a badge using an invitation from its creator. Your awards will
+          appear here.
+        </p>
+      ) : (
+        <div className="grid">
+          {awards.map((a) => (
+            <div className="issuer earned" key={a.id}>
+              <Sticker award={a} />
+              <h3>{a.name}</h3>
+              <Link href={"/badge/" + a.id}>Verify · @{a.issuer} ↗</Link>
+              <button
+                className="btn"
+                disabled={disabled}
+                onClick={() =>
+                  update({
+                    ids: board.ids.includes(a.id)
+                      ? board.ids.filter((id) => id !== a.id)
+                      : [...board.ids, a.id],
+                  })
+                }
+              >
+                {board.ids.includes(a.id)
+                  ? "Remove from board"
+                  : "Add to board"}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
       {modal === "import" && <Import close={close} />}
       {modal === "edit" && (
         <Modal title="Customize board" close={close}>
@@ -129,60 +150,7 @@ export default function Profile() {
           </form>
         </Modal>
       )}
-      {modal === "share" && (
-        <Modal title="Share board" close={close}>
-          <p>
-            {board.published
-              ? "Your live board appears in Community."
-              : "Anyone with this snapshot link can see your name, bio and pins."}
-          </p>
-          {user && (
-            <button
-              className="btn"
-              disabled={disabled}
-              onClick={async () => {
-                message("");
-                await update({ published: !board.published });
-              }}
-            >
-              {board.published
-                ? "Unpublish"
-                : "Publish to Community as @" + user.login}
-            </button>
-          )}
-          <input
-            aria-label="Board URL"
-            readOnly
-            value={url}
-            onFocus={(e) => e.target.select()}
-          />
-          {["Copy link", "Copy embed code"].map((label, i) => (
-            <button
-              key={label}
-              className="btn"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(
-                    i
-                      ? `<iframe src="${url}" width="100%" height="600" title="OS Pins"></iframe>`
-                      : url,
-                  );
-                  message("Copied!");
-                } catch {
-                  message("Clipboard unavailable. Select the link above.");
-                }
-              }}
-            >
-              {label}
-            </button>
-          ))}
-          <button className="btn primary" onClick={download}>
-            <Download />
-            Download PNG
-          </button>
-          <span role="status">{notice}</span>
-        </Modal>
-      )}
+      {modal === "share" && <Share close={close} />}
     </section>
   );
 }

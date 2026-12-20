@@ -1,4 +1,5 @@
-import { account, save } from "@/lib/server";
+import { inventory } from "@/lib/awards.mjs";
+import { account, save, db } from "@/lib/server";
 import { normalize } from "@/lib/pins.mjs";
 export async function PUT(req) {
   const user = await account();
@@ -11,6 +12,9 @@ export async function PUT(req) {
   } catch {
     return new Response(null, { status: 400 });
   }
+  const owned = new Set(inventory(db(), user.id).map((a) => a.id));
+  if (board.ids.some((id) => typeof id === "string" && !owned.has(id)))
+    return new Response(null, { status: 403 });
   save(user, board);
   return Response.json(board);
 }

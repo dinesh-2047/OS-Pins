@@ -7,7 +7,10 @@ export default function Share() {
   useEffect(() => {
     function load() {
       try {
-        set(normalize(JSON.parse(decodeURIComponent(location.hash.slice(1)))));
+        const value = normalize(
+          JSON.parse(decodeURIComponent(location.hash.slice(1))),
+        );
+        set(value.ids.every(Number.isInteger) ? value : false);
       } catch {
         set(false);
       }

@@ -7,6 +7,8 @@ export async function GET(req) {
     params = req.nextUrl.searchParams,
     state = jar.get("state")?.value,
     code = params.get("code");
+  const target = jar.get("after-login")?.value || "/profile";
+  jar.delete("after-login");
   jar.delete("state");
   try {
     if (!cfg || !state || state !== params.get("state") || !code) throw Error();
@@ -28,7 +30,12 @@ export async function GET(req) {
       headers: { Authorization: "Bearer " + access_token },
     });
     await login({ id: user.id, login: user.login });
-    return NextResponse.redirect(new URL("/profile", cfg.url));
+    return NextResponse.redirect(
+      new URL(
+        /^\/(studio|claim\/[0-9a-f-]{36})$/.test(target) ? target : "/profile",
+        cfg.url,
+      ),
+    );
   } catch {
     return NextResponse.redirect(new URL("/auth/error", cfg?.url || req.url));
   }

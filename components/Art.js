@@ -49,12 +49,18 @@ const shapes = [
   "M54 10Q60 0 66 10L80 36L108 41Q120 43 112 53L91 74L96 103Q97 115 86 109L60 96L34 109Q23 115 24 103L29 74L8 53Q0 43 12 41L40 36Z",
   "M60 6Q83 19 105 21Q110 21 109 30L106 62Q102 94 60 114Q18 94 14 62L11 30Q10 21 15 21Q37 19 60 6Z",
 ];
-export function Pin({ id }) {
-  const { icon, color } = pins[id],
+export function Pin({ id, design }) {
+  const { icon } = pins[design?.icon ?? id],
+    color = design?.color ?? pins[id].color,
     Icon = icons[icon],
-    shape = shapes[id % 4];
+    shape = shapes[design?.shape ?? id % 4];
   return (
-    <svg className="pin" viewBox="-6 -6 132 138" aria-hidden="true">
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      className="pin"
+      viewBox="-6 -6 132 138"
+      aria-hidden="true"
+    >
       <g strokeLinejoin="round" stroke="#312344">
         <path
           d={shape}

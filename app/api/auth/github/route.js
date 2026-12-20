@@ -18,5 +18,11 @@ export function GET(req) {
   });
   const res = NextResponse.redirect(url);
   res.cookies.set("state", state, { ...cookieOptions(), maxAge: 600 });
+  const target = req.nextUrl.searchParams.get("next") || "/profile";
+  res.cookies.set(
+    "after-login",
+    /^\/(studio|claim\/[0-9a-f-]{36})$/.test(target) ? target : "/profile",
+    { ...cookieOptions(), maxAge: 600 },
+  );
   return res;
 }

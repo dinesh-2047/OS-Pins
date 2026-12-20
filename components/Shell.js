@@ -6,7 +6,7 @@ import { Github, Menu, X, LogOut } from "lucide-react";
 import { empty, normalize } from "@/lib/pins.mjs";
 const Context = createContext(null);
 export const useBoard = () => useContext(Context);
-export function Shell({ children, user, initial, configured }) {
+export function Shell({ children, user, initial, configured, awards }) {
   const [board, setBoard] = useState(initial || empty),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
@@ -14,12 +14,22 @@ export function Shell({ children, user, initial, configured }) {
     [menu, setMenu] = useState(false),
     [guest, setGuest] = useState(null);
   const path = usePathname();
+  const [embed, frame] = useState(false);
+  useEffect(() => {
+    queueMicrotask(() =>
+      frame(
+        (path === "/share" || path.startsWith("/u/")) &&
+          new URLSearchParams(location.search).get("embed") === "1",
+      ),
+    );
+  }, [path]);
   useEffect(() => {
     queueMicrotask(() => {
       try {
         const local = normalize(
           JSON.parse(localStorage.getItem("os-board") || "null"),
         );
+        if (!local.ids.every(Number.isInteger)) return setReady(true);
         if (!user) setBoard(local);
         else if (local.ids.length) setGuest(local);
       } catch {}
@@ -28,6 +38,10 @@ export function Shell({ children, user, initial, configured }) {
   }, [user]);
   async function update(changes) {
     if (!ready || busy) return false;
+    if (changes.ids && new Set(changes.ids).size > 100) {
+      setError("A board holds 100 stickers. Remove one before adding another.");
+      return false;
+    }
     const next = normalize({ ...board, ...changes });
     setBusy(true);
     setError("");
@@ -53,11 +67,13 @@ export function Shell({ children, user, initial, configured }) {
       setBusy(false);
     }
   }
+  if (embed) return <div className="embedded">{children}</div>;
   return (
     <Context.Provider
       value={{
         user,
         configured,
+        awards,
         board,
         guest,
         setGuest,
@@ -77,6 +93,7 @@ export function Shell({ children, user, initial, configured }) {
             {[
               ["/", "Explore"],
               ["/profile", "My board"],
+              ["/studio", "Badge studio"],
               ["/community", "Community"],
               ["/docs", "How it works"],
             ].map(([url, name]) => (

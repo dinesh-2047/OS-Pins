@@ -790,3 +790,381 @@ textarea {
     overflow: hidden;
   }
 }
+.workbench {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 5%;
+  align-items: start;
+}
+.proof,
+.issuer {
+  border-radius: 24px;
+  padding: 32px;
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.proof {
+  background:
+    radial-gradient(#cec2ec 1px, transparent 1px) center/20px 20px,
+    #f5f0ff;
+  text-align: center;
+  position: sticky;
+  top: 24px;
+}
+.artwork {
+  width: min(90%, 300px);
+  aspect-ratio: 1;
+  margin: 0 auto 24px;
+  padding: 14px;
+}
+.artwork img,
+.artwork .pin,
+.sticker .pin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.designer {
+  min-width: 0;
+  gap: 18px;
+}
+.designer .row label {
+  flex: 1;
+  min-width: 0;
+}
+.designer span,
+.inspector label,
+.issuer span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.designer select,
+.designer input,
+.designer textarea {
+  width: 100%;
+  min-width: 0;
+}
+.designer .upload {
+  position: relative;
+  flex-direction: row;
+  cursor: pointer;
+  border: 2px dashed #cdc0eb;
+  background: #faf8ff;
+}
+.upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.upload:focus-within {
+  outline: 3px solid var(--purple);
+}
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.swatches button,
+.swatches input {
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  cursor: pointer;
+}
+.swatches [aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+#issued,
+.vault {
+  margin-top: 48px;
+}
+.issuer {
+  margin-top: 18px;
+  padding: 24px;
+}
+.issuer .pin {
+  width: 80px;
+  height: auto;
+}
+.issuer summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 700;
+  border-top: 1px solid var(--line);
+}
+.line {
+  margin: 10px 0;
+}
+.earned {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  align-items: center;
+  text-align: center;
+}
+.earned .pin {
+  width: 116px;
+}
+.credential {
+  max-width: 800px;
+  overflow-wrap: anywhere;
+}
+.credential > .pin {
+  width: 200px;
+  height: auto;
+}
+.credential .row {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.credential strong {
+  display: block;
+  margin: 24px;
+  color: #6932ca;
+}
+.credential p,
+.issuer p {
+  white-space: pre-wrap;
+}
+.identity {
+  overflow-wrap: anywhere;
+  margin: 26px 0 16px;
+}
+.identity a {
+  color: var(--purple);
+}
+.identity p {
+  margin: 6px 0;
+}
+.canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3;
+  overflow: hidden;
+  border-radius: 20px;
+  background-image: radial-gradient(#918ab659 8%, transparent 9%);
+  background-size: 1.66667% 5%;
+  isolation: isolate;
+}
+.sticker {
+  display: block;
+  position: absolute;
+  aspect-ratio: 1;
+  touch-action: manipulation;
+  transition: none;
+}
+.editable .sticker {
+  cursor: grab;
+  touch-action: none;
+}
+.editable .sticker:active {
+  cursor: grabbing;
+  z-index: 1;
+}
+.sticker:focus-visible {
+  outline: 3px solid #9372fc;
+  z-index: 1;
+}
+.editable .sticker:is(:hover, :focus-visible):after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 15%;
+  border: 2px dashed #9a85ff;
+}
+.blank {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--ink);
+  background: #f1ebffdc;
+  text-align: center;
+}
+.inspector,
+.inspector label {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.inspector {
+  margin-top: 16px;
+  flex-wrap: wrap;
+  padding: 20px;
+  background: #faf9fc;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+.inspector label {
+  flex-direction: column;
+  align-items: stretch;
+  flex: 1;
+  min-width: 120px;
+  font-weight: 650;
+  gap: 5px;
+}
+.inspector input {
+  padding: 0;
+  accent-color: var(--purple);
+  min-width: 0;
+}
+.inspector select {
+  padding: 0 8px;
+  max-width: 100%;
+}
+.inspector .row {
+  gap: 8px;
+}
+.inspector .btn {
+  padding: 0 12px;
+}
+.modal textarea {
+  width: 100%;
+  height: 90px;
+  resize: vertical;
+}
+.embedded .identity {
+  display: none;
+}
+.embedded .page {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+.embedded .canvas {
+  border-radius: 0;
+}
+.theme4 {
+  background-color: #eeeafe;
+}
+.theme5 {
+  background-color: #eeeef4;
+}
+.theme6 {
+  background-color: #fff6ce;
+}
+.mini .pin {
+  height: auto;
+  object-fit: contain;
+}
+.modal .pin {
+  height: auto;
+}
+@media (min-width: 801px) and (max-width: 1120px) {
+  nav {
+    gap: 13px;
+    font-size: 14px;
+  }
+  .dark span {
+    display: none;
+  }
+  .bar {
+    gap: 8px;
+  }
+  .bar form a {
+    max-width: 80px;
+  }
+}
+@media (max-width: 800px) {
+  .workbench {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .proof {
+    position: static;
+    padding: 18px;
+  }
+  .artwork {
+    width: 165px;
+    margin-bottom: 4px;
+  }
+  .proof p {
+    margin: 6px 0 12px;
+  }
+  .inspector {
+    padding: 12px;
+  }
+  .inspector .row {
+    width: 100%;
+    justify-content: center;
+  }
+  .issuer .row {
+    flex-wrap: wrap;
+  }
+  .earned {
+    padding: 12px;
+  }
+  .earned .btn {
+    white-space: normal;
+    padding: 6px;
+    font-size: 14px;
+  }
+  .blank span {
+    display: none;
+  }
+  .blank h2 {
+    font-size: 20px;
+  }
+  .blank {
+    gap: 8px;
+  }
+  .inspector .btn {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 480px) {
+  .inspector label:first-child {
+    flex-basis: 100%;
+  }
+  .inspector .btn:last-child svg {
+    display: none;
+  }
+  .designer select {
+    padding: 0 6px;
+  }
+  .page .between .row {
+    gap: 8px;
+  }
+  .inspector .row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 365px) {
+  .intro .row {
+    flex-wrap: wrap;
+  }
+  .intro .btn {
+    padding-inline: 9px;
+    font-size: 13px;
+  }
+  .bar form {
+    gap: 2px;
+  }
+  .bar form a {
+    max-width: 62px;
+  }
+}
+@media (min-width: 801px) and (max-width: 890px) {
+  .bar form {
+    gap: 2px;
+  }
+  .bar form a {
+    max-width: 56px;
+  }
+  nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+}

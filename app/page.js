@@ -14,20 +14,19 @@ import {
   Palette,
   ArrowDownWideNarrow,
   ChevronDown,
-  Upload,
+  Award,
 } from "lucide-react";
 import { categories, pins } from "@/lib/pins.mjs";
 import { HeroArt, Pin } from "@/components/Art";
 import { Modal, useBoard } from "@/components/Shell";
-import Import from "@/components/Import";
+
 const filters = [LayoutGrid, Github, Code2, Users, PenLine, Palette];
 export default function Home() {
   const { board, update, disabled } = useBoard();
   const [query, search] = useState(""),
     [category, filter] = useState(0),
     [sort, order] = useState("Featured"),
-    [selected, select] = useState(null),
-    [importing, toggle] = useState(false);
+    [selected, select] = useState(null);
   const visible = pins.filter(
     (p) =>
       (!category || p.category === categories[category]) &&
@@ -55,17 +54,17 @@ export default function Home() {
               <em>pinboard.</em>
             </h1>
             <p>
-              Collect pins for your developer milestones, build your board, and
-              share your open source journey.
+              Create badges for contributors, collect achievements, and embed
+              your board in your GitHub profile.
             </p>
             <div className="row">
               <Link className="btn primary" href="/profile">
                 {board.ids.length ? "View my board" : "Build my board"}{" "}
                 <ArrowRight size={19} />
               </Link>
-              <button className="btn" onClick={() => toggle(true)}>
-                <Upload size={18} /> Import pins
-              </button>
+              <Link className="btn" href="/studio">
+                <Award size={18} /> Create badge
+              </Link>
             </div>
           </div>
           <HeroArt />
@@ -169,7 +168,6 @@ export default function Home() {
           <Link href="/profile">View board →</Link>
         </Modal>
       )}
-      {importing && <Import close={() => toggle(false)} />}
     </>
   );
 }

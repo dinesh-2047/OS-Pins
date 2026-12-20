@@ -1,3 +1,4 @@
+import { Sticker } from "@/components/Sticker";
 import { published } from "@/lib/server";
 import Link from "next/link";
 import { Pin } from "@/components/Art";
@@ -7,7 +8,7 @@ export default function Community() {
   return (
     <section className="wrap page">
       <h1>Community</h1>
-      <p>Recently updated, self-curated pinboards.</p>
+      <p>Recently updated, public pinboards.</p>
       {boards.length ? (
         <div className="grid">
           {boards.map((b) => (
@@ -18,7 +19,11 @@ export default function Community() {
             >
               <div>
                 {b.ids.slice(0, 3).map((id) => (
-                  <Pin key={id} id={id} />
+                  <Sticker
+                    key={id}
+                    id={id}
+                    award={b.awards.find((a) => a.id === id)}
+                  />
                 ))}
               </div>
               <h3>{b.name || b.login}</h3>@{b.login} · {b.ids.length} pins
