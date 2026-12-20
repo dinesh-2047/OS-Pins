@@ -1,49 +1,59 @@
 # OS Pins
 
-Create, issue and claim developer badges for free. Arrange them on a sticker board and embed it in a profile README or website. Built with the Next.js App Router, React and JavaScript.
+Issue developer badges from a personal account or a GitHub organization. Contributors receive awards on their profiles and choose which ones to display on a board or embed in a README. Built with the Next.js App Router and JavaScript.
 
-![OS Pins gallery](docs/desktop.png)
+![OS Pins](docs/desktop.png)
 
 ## Run locally
 
-Use Node.js 24 LTS and npm. The minimum supported Node version is 22.13.
+Use Node.js 24 LTS and npm. The minimum Node version is 22.13.
 
 ```sh
 npm ci
+cp .env.local.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. Guest mode requires no credentials. Browse and filter 20 designs, add pins manually or check public activity on GitHub and DEV, then arrange your collection under **My board**. Gallery pins are self-selected. Issued awards link to separate verification records. Share a snapshot, copy an iframe, or export a PNG.
+Open http://localhost:3000. Public boards, verification pages and the design preview work without sign-in. For issuance and receipt, complete [GitHub OAuth setup](docs/authentication.md). Configure SMTP for email notifications.
 
-[Mobile layout](docs/mobile.png) · [GitHub sign-in setup](docs/authentication.md) · [Contributing](CONTRIBUTING.md)
+## Create and issue
 
-## Issue and claim
+1. In **Badge studio** choose your personal identity or a GitHub organization you administer. Organization access lasts an hour before a refresh is required. Other verified administrators of the same organization can manage its badges.
+2. Choose a symbol, shape and color or upload a PNG, JPEG or WebP up to 2 MB and 16 megapixels. Add the badge name and criteria. Created designs are permanent.
+3. Paste up to 100 email addresses or GitHub usernames in a batch, separated by commas, spaces or new lines. An account can issue to up to 300 recipients per hour. Only send awards to intended recipients.
+4. Review **Direct awards** to check account matching and email status. Cancel a pending award or revoke a delivered one. The separate claim-link option supports events.
 
-Configure [GitHub OAuth](docs/authentication.md) for identity. In **Badge studio**, choose a symbol, shape and color or upload a PNG, JPEG or WebP up to 2 MB and 16 megapixels. The server normalizes uploads to 512px WebP. Guest users can preview designs and download them.
+![Batch issuance](docs/issue.png)
 
-![Badge studio](docs/studio.png)
+## Receive and display
 
-Create a badge with its criteria. Generate an invitation for one GitHub username or a link for up to 10,000 distinct accounts. Distribute invitation URLs privately. Issuers can review recipients, close links and revoke awards. Each account can earn a design once. An award records who issued it and when it was claimed. OS Pins does not independently validate the issuer’s claims.
+OS Pins automatically places matched awards in **My profile**. Recipients who have not signed in yet receive their awards at the next matching sign-in. Email recipients must verify the submitted address on GitHub. Usernames are matched to GitHub accounts. Duplicate awards and self-awards are blocked.
 
-## Boards and embeds
+![Recipient profile](docs/profile.png)
 
-![Board editor](docs/board.png)
+**Add to board** is optional. Boards only accept active awards belonging to the signed-in recipient. A 1200 × 400 board supports 100 stickers. Drag, resize, rotate, layer or auto-arrange them. Removing one leaves the award on your profile. Revocation removes it from both places and marks its verification page revoked.
 
-Add claimed awards from **Earned badges**. A 1200 × 400 board supports up to 100 stickers. Drag, resize, rotate and stack them or reset the arrangement. To embed the board, publish under **Share**, choose Markdown, HTML or Iframe, then copy the generated snippet. For example, replace the host and login in this README snippet.
+## Publish and embed
+
+Under **Share**, publish and select Markdown, HTML, Iframe or PNG. Replace the example host and handle below with your deployed site and GitHub username.
 
 ```md
 [![OS Pins](https://example.org/board/username.png)](https://example.org/u/username)
 ```
 
-The PNG updates with the board. Third-party proxies may cache older versions. The interactive iframe uses `/u/username?embed=1`. Individual award pages at `/badge/<id>` offer their own Markdown and LinkedIn links. Removing an award from a board leaves its verification page available. Revoking it disables the award image and marks the page revoked.
+The interactive iframe uses `/u/username?embed=1`. Individual awards at `/badge/<id>` have Markdown and LinkedIn links. Cached images on third-party sites may take time to refresh. OS Pins records the issuer and recipient. It does not independently audit achievement criteria.
 
-## Deployment
+## Notification delivery
 
-Run `npm run build` and `npm start` on a Node server. Use one instance with a persistent writable `.data/` directory for SQLite. Back it up with a SQLite-aware tool. For ephemeral or multi-instance hosting, migrate board and credential storage in `lib/server.js` and `lib/awards.mjs` to a shared database first. Place the app behind a reverse proxy that sets trusted forwarding headers and limits request sizes. Configure HTTPS for production.
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_FROM`, and your provider’s `SMTP_USER` and `SMTP_PASSWORD`. Use an authorized sender. Port 465 uses implicit TLS. Other remote ports require STARTTLS. The return link uses the origin of `GITHUB_CALLBACK_URL`.
 
-Guest data stays in local storage. Signed-in boards save automatically. Publishing is opt-in. Community shows the latest 100 public boards. Public imports depend on upstream availability and rate limits. A GitHub lookup makes five requests and checks up to 100 owned repositories for stars.
+Each notification has one recipient. Direct email targets receive a notification at the submitted address. For GitHub usernames the app uses an available verified account email or public GitHub contact. A private address is never inferred. When neither is available the notification waits for a verified address at sign-in. Public contacts alone cannot claim awards.
 
-## Checks
+Next.js attempts queued notifications after issuance and sign-in when SMTP is configured. For durable retries, schedule `npm run mail` every minute in the project directory on the same persistent host. The worker reads `.env.local` or environment variables. Without SMTP the queue remains on disk. Failed attempts back off and can be retried manually after six attempts. SMTP acceptance does not guarantee inbox delivery.
+
+## Deploy and test
+
+Run `npm run build` and `npm start` on a single Node instance with persistent writable storage at `.data/`. Protect and back up the SQLite database, which includes recipient data. Configure HTTPS, a trusted reverse proxy that overwrites forwarding headers and a request body limit of 3 MB. Migrate storage to a shared database before using ephemeral or multi-instance hosting.
 
 ```sh
 npm run lint
@@ -51,4 +61,4 @@ npm test
 npm run build
 ```
 
-For a browser smoke test, add two pins, drag, resize and rotate them, edit the display name and reload. Verify that a snapshot opens in a private window and the exported image excludes editing controls. With OAuth configured, check publishing and unpublishing against the public board URL.
+[Mobile layout](docs/mobile.png) · [Studio](docs/studio.png) · [Contributing](CONTRIBUTING.md)

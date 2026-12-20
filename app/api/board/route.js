@@ -13,7 +13,7 @@ export async function PUT(req) {
     return new Response(null, { status: 400 });
   }
   const owned = new Set(inventory(db(), user.id).map((a) => a.id));
-  if (board.ids.some((id) => typeof id === "string" && !owned.has(id)))
+  if (board.ids.some((id) => !owned.has(id)))
     return new Response(null, { status: 403 });
   save(user, board);
   return Response.json(board);

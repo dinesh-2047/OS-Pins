@@ -1,6 +1,8 @@
+import { register } from "@/lib/delivery.mjs";
+import { sendQueued } from "@/lib/notifications";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { config, login, requestJSON } from "@/lib/server";
+import { config, login, requestJSON, db } from "@/lib/server";
 export async function GET(req) {
   const cfg = config(),
     jar = await cookies(),
@@ -29,6 +31,16 @@ export async function GET(req) {
     const user = await requestJSON("https://api.github.com/user", {
       headers: { Authorization: "Bearer " + access_token },
     });
+    const auth = { headers: { Authorization: "Bearer " + access_token } };
+    const [emails, memberships] = await Promise.all([
+      requestJSON("https://api.github.com/user/emails?per_page=100", auth),
+      requestJSON(
+        "https://api.github.com/user/memberships/orgs?state=active&per_page=100",
+        auth,
+      ).catch(() => []),
+    ]);
+    register(db(), user, emails, memberships);
+    sendQueued();
     await login({ id: user.id, login: user.login });
     return NextResponse.redirect(
       new URL(

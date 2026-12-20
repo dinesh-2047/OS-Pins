@@ -5,35 +5,40 @@ export default function Docs() {
       <h1>How it works</h1>
       <h2>Issue a badge</h2>
       <p>
-        In <Link href="/studio">Badge studio</Link>, pick a symbol, shape and
-        color or upload a PNG, JPEG or WebP under 2 MB. Use a square image with
-        a transparent background for a sticker effect. Anyone can download the
-        design. Sign in before creating badges to issue them under your GitHub
-        username.
+        Sign in and open <Link href="/studio">Badge studio</Link>. Choose your
+        own username or a GitHub organization you administer. Refresh
+        organization access if your team is missing. Pick a symbol, shape and
+        color or upload PNG, JPEG or WebP artwork under 2 MB. Check your design
+        and criteria before creating a badge. They become permanent.
       </p>
       <p>
-        Describe what earns the badge. Check the preview before creating it
-        because issued designs are permanent. Enter a GitHub username for a
-        private invitation, or leave it blank and choose how many accounts can
-        claim the link. Share the link directly with recipients.
+        Choose Issue badge. Paste up to 100 email addresses and GitHub usernames
+        separated by commas or new lines. Matched accounts receive awards
+        automatically. Use Direct awards to check email status or cancel an
+        unmatched award. You can also create a claim link for an event. You
+        cannot award or claim your own badge.
       </p>
       <p>
-        Under My badges, close a link to stop new claims. To invalidate a
-        specific award permanently, open Recipients and choose Revoke. Its
-        verification page will show the revoked status.
+        To revoke an award, open Recipients and choose Revoke. This removes the
+        badge from the recipient’s profile and board. Its verification page will
+        show the revoked status.
       </p>
-      <h2>Claim and verify</h2>
+      <h2>Receive an award</h2>
       <p>
-        Open an invitation and sign in with GitHub. Claiming creates a
-        verification page showing your username, the issuer, date and criteria.
-        Copy its link or Markdown, add it to LinkedIn, or put the badge on{" "}
-        <Link href="/profile">your board</Link>. Each account can claim a design
-        once.
+        Look in <Link href="/profile">My profile</Link>. Sign in with the
+        matching GitHub account. For awards sent by email, the address must be
+        verified on GitHub. Sign in again after adding an address. If the issuer
+        sent a claim link, open it and choose Claim badge.
       </p>
       <p>
-        Check the issuer’s GitHub identity before relying on an award. Anyone
-        can design badges. <Link href="/#pins">Gallery pins</Link> and suggested
-        imports are self-selected decorations without an issuer.
+        Notifications go to the submitted email or an available GitHub contact
+        address. If no address is available, delivery waits until sign-in with a
+        verified address. A private email is never revealed on your certificate.
+      </p>
+      <p>
+        Check the issuer and award details using Verify. You can copy a
+        verification link, add the credential to LinkedIn, or choose Add to
+        board. Only badges issued to you can appear on your board.
       </p>
       <h2>Arrange your board</h2>
       <p>
@@ -41,11 +46,6 @@ export default function Docs() {
         faster. Use the sticker selector to reach overlapping items. Change
         size, rotation and stacking order or use Auto-arrange to reset
         positions. Removing a sticker keeps the award in Earned badges.
-      </p>
-      <p>
-        Guests save changes locally. After signing in you can copy guest pins to
-        your account. Import checks public GitHub activity and up to 100 owned
-        repositories, or your public DEV articles. Provider rate limits apply.
       </p>
       <h2>Embed on GitHub or GitLab</h2>
       <p>
@@ -58,8 +58,8 @@ export default function Docs() {
       <p>
         Choose HTML for a linked image or Iframe for an interactive board. PNG
         provides a direct image URL. Unpublishing removes the live board and
-        image from OS Pins. Snapshot links and downloaded images remain
-        available to their recipients.
+        image from OS Pins. Downloaded images remain available to their
+        recipients.
       </p>
     </section>
   );

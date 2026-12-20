@@ -7,12 +7,15 @@ import { empty, normalize } from "@/lib/pins.mjs";
 const Context = createContext(null);
 export const useBoard = () => useContext(Context);
 export function Shell({ children, user, initial, configured, awards }) {
-  const [board, setBoard] = useState(initial || empty),
-    [ready, setReady] = useState(false),
+  const [saved, setBoard] = useState(initial || empty),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [menu, setMenu] = useState(false),
-    [guest, setGuest] = useState(null);
+    [menu, setMenu] = useState(false);
+  const board = {
+    ...saved,
+    ids: saved.ids.filter((id) => awards.some((a) => a.id === id)),
+  };
+  if (!board.ids.length) board.published = false;
   const path = usePathname();
   const [embed, frame] = useState(false);
   useEffect(() => {
@@ -23,21 +26,8 @@ export function Shell({ children, user, initial, configured, awards }) {
       ),
     );
   }, [path]);
-  useEffect(() => {
-    queueMicrotask(() => {
-      try {
-        const local = normalize(
-          JSON.parse(localStorage.getItem("os-board") || "null"),
-        );
-        if (!local.ids.every(Number.isInteger)) return setReady(true);
-        if (!user) setBoard(local);
-        else if (local.ids.length) setGuest(local);
-      } catch {}
-      setReady(true);
-    });
-  }, [user]);
   async function update(changes) {
-    if (!ready || busy) return false;
+    if (!user || busy) return false;
     if (changes.ids && new Set(changes.ids).size > 100) {
       setError("A board holds 100 stickers. Remove one before adding another.");
       return false;
@@ -46,22 +36,16 @@ export function Shell({ children, user, initial, configured, awards }) {
     setBusy(true);
     setError("");
     try {
-      if (user) {
-        const response = await fetch("/api/board", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(next),
-        });
-        if (!response.ok) throw Error();
-      } else localStorage.setItem("os-board", JSON.stringify(next));
+      const response = await fetch("/api/board", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(next),
+      });
+      if (!response.ok) throw Error();
       setBoard(next);
       return true;
     } catch {
-      setError(
-        user
-          ? "Save failed. Check your connection or sign in again."
-          : "Save failed. Enable browser storage and retry.",
-      );
+      setError("Save failed. Check your connection or sign in again.");
       return false;
     } finally {
       setBusy(false);
@@ -75,10 +59,9 @@ export function Shell({ children, user, initial, configured, awards }) {
         configured,
         awards,
         board,
-        guest,
-        setGuest,
+
         update,
-        disabled: !ready || busy,
+        disabled: !user || busy,
       }}
     >
       <a href="#content" className="skip">
@@ -91,8 +74,8 @@ export function Shell({ children, user, initial, configured, awards }) {
           </Link>
           <nav className={menu ? "open" : ""}>
             {[
-              ["/", "Explore"],
-              ["/profile", "My board"],
+              ["/", "Home"],
+              ["/profile", "My profile"],
               ["/studio", "Badge studio"],
               ["/community", "Community"],
               ["/docs", "How it works"],

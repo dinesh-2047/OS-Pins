@@ -10,7 +10,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "mail": "node --env-file-if-exists=.env.local scripts/send-mail.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5",
@@ -19,6 +20,7 @@
     "jose": "^6",
     "lucide-react": "^0.575.0",
     "next": "^16.2.0",
+    "nodemailer": "^10.6.8",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "sharp": "^0.35.6"

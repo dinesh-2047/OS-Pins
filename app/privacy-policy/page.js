@@ -4,10 +4,19 @@ export default function Privacy() {
       <h1>Privacy policy</h1>
       <h2>Your data</h2>
       <p>
-        Guest boards stay in your browser. When you sign in, we use your GitHub
-        ID and login to save your board on the server. We discard the GitHub
-        access token after fetching your identity. Imports send the username you
-        enter to GitHub or DEV to check public activity.
+        When you sign in, we store your GitHub ID, username and verified email
+        addresses to match awards. We check organization administrator roles and
+        discard the GitHub access token. We may look up a recipient’s public
+        GitHub ID and contact address for email delivery.
+      </p>
+      <h2>Badge notifications</h2>
+      <p>
+        Issuers provide usernames or email addresses. We store the submitted
+        recipients, match them to accounts and send individual notifications
+        through the host’s mail provider. Issuers can see the identifiers they
+        submitted, delivery status and awarded GitHub usernames. Verified
+        addresses from your account are not shown on public boards or
+        certificates.
       </p>
       <h2>Badges and invitations</h2>
       <p>
@@ -21,9 +30,9 @@ export default function Privacy() {
       <h2>Sharing</h2>
       <p>
         Publishing lists your GitHub login, display name, bio and pins publicly.
-        Unpublish in the Share menu to remove your listing. Snapshot links
-        contain a copy of the board, including its name and bio. Copies cannot
-        be revoked. Third-party sites may cache images after unpublishing.
+        Unpublish in the Share menu to remove your listing. Downloaded images
+        cannot be recalled. Third-party sites may cache images after
+        unpublishing.
       </p>
       <h2>Retention</h2>
       <p>

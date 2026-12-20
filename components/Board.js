@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { Shuffle, Trash2, Layers, RotateCcw } from "lucide-react";
-import { pins, layout, position, backgrounds } from "@/lib/pins.mjs";
+import { layout, position, backgrounds } from "@/lib/pins.mjs";
 import { Sticker } from "./Sticker";
 import { Modal } from "./Shell";
 
@@ -19,7 +19,7 @@ export function Board({
   const drag = useRef(null);
   const current = ids.includes(selected) ? selected : ids[0];
   const find = (id) => awards.find((a) => a.id === id);
-  const item = (id) => pins[id] || find(id);
+  const item = find;
   const positions = layout(board);
   const active =
     preview && preview.id === current ? preview.point : positions[current];
@@ -123,9 +123,9 @@ export function Board({
         {!ids.length && (
           <div className="blank">
             <h2>Your board is ready</h2>
-            <span>Start with a pin or claim a badge from an issuer.</span>
-            <Link className="btn primary" href="/#pins">
-              Explore pins
+            <span>Select an earned badge above to display it here.</span>
+            <Link className="btn primary" href="#earned">
+              View earned badges
             </Link>
           </div>
         )}
@@ -229,13 +229,10 @@ export function Board({
         <Modal title={item(selected).name} close={() => select(null)}>
           <Sticker id={selected} award={find(selected)} />
           <p>{item(selected).description}</p>
-          {find(selected) ? (
-            <Link href={"/badge/" + selected} target="_blank">
-              Verify award by @{item(selected).issuer} ↗
-            </Link>
-          ) : (
-            <strong>Self-selected pin</strong>
-          )}
+
+          <Link href={"/badge/" + selected} target="_blank">
+            Verify award by @{item(selected).issuer} ↗
+          </Link>
         </Modal>
       )}
     </>

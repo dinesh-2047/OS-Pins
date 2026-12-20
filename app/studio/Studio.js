@@ -18,7 +18,7 @@ const colors = [
   "#76bcff",
   "#eb93cf",
 ];
-export default function Studio({ badges }) {
+export default function Studio({ badges, issuer, options, mailEnabled }) {
   const { user, configured } = useBoard(),
     router = useRouter();
   const [name, title] = useState(""),
@@ -31,6 +31,8 @@ export default function Studio({ badges }) {
     [busy, wait] = useState(false),
     [selected, select] = useState(null),
     [url, show] = useState(""),
+    [mode, setMode] = useState("direct"),
+    [receipt, setReceipt] = useState(null),
     [copied, copy] = useState(false);
   const preview = useRef(null);
   const design = { icon, shape, color };
@@ -51,11 +53,14 @@ export default function Studio({ badges }) {
     wait(true);
     message("");
     try {
-      const result = await action(input);
+      const result = await action({ ...input, issuer: issuer.id });
+      if (input.action === "issue") setReceipt(result);
       if (input.action === "create") {
         title("");
         describe("");
         upload("");
+        setMode("direct");
+        setReceipt(null);
         select(result.id);
         show("");
       }
@@ -91,7 +96,35 @@ export default function Studio({ badges }) {
           </a>
         )}
       </div>
-      <p>Design a sticker, then issue it to contributors with a claim link.</p>
+      <p>
+        Create an award, then issue it to one contributor or an entire team.
+      </p>
+      {issuer && (
+        <div className="issuer-choice">
+          <label>
+            Issue as{" "}
+            <select
+              value={issuer.id}
+              onChange={(e) => router.push("/studio?issuer=" + e.target.value)}
+            >
+              {options.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.id < 0 ? "Organization" : "Personal"} · @{o.login}
+                </option>
+              ))}
+            </select>
+          </label>
+          <a href="/api/auth/github?next=/studio">
+            Refresh GitHub organizations ↗
+          </a>
+        </div>
+      )}
+      {issuer && !mailEnabled && (
+        <p className="delivery-note">
+          Email delivery is paused. Notifications will stay queued until the
+          host configures SMTP.
+        </p>
+      )}
       <div className="workbench">
         <div className="proof">
           <div ref={preview} className="artwork">
@@ -108,7 +141,7 @@ export default function Studio({ badges }) {
             )}
           </div>
           <h2>{name || "Your badge"}</h2>
-          <p>{user ? "Issued by @" + user.login : "Badge preview"}</p>
+          <p>{user ? "Issued by @" + issuer.login : "Badge preview"}</p>
           <button className="btn" onClick={download}>
             <Download />
             Download PNG
@@ -235,7 +268,12 @@ export default function Studio({ badges }) {
       </div>
       {badges.length > 0 && (
         <div id="issued">
-          <h2>My badges</h2>
+          <div className="between">
+            <h2>Badges by @{issuer.login}</h2>
+            <button className="btn" onClick={() => router.refresh()}>
+              Refresh status
+            </button>
+          </div>
           {badges.map((b) => (
             <div key={b.badge} className="issuer">
               <div className="between">
@@ -243,12 +281,14 @@ export default function Studio({ badges }) {
                   <Sticker award={b} />
                   <div>
                     <h3>{b.name}</h3>
-                    <span>{b.holders.length} claimed</span>
+                    <span>{b.holders.length} issued</span>
                   </div>
                 </div>
                 <button
                   className="btn primary"
                   onClick={() => {
+                    setReceipt(null);
+                    setMode("direct");
                     select(b.badge);
                     show("");
                     message("");
@@ -259,6 +299,58 @@ export default function Studio({ badges }) {
                 </button>
               </div>
               <p>{b.description}</p>
+              {b.deliveries.length > 0 && (
+                <details>
+                  <summary>Direct awards ({b.deliveries.length})</summary>
+                  {b.deliveries.map((d) => (
+                    <div className="between line" key={d.id}>
+                      <span>{d.target}</span>
+                      <span>
+                        {d.award
+                          ? b.holders.find((a) => a.id === d.award)?.revoked
+                            ? "Revoked"
+                            : "On profile"
+                          : "Awaiting matching sign-in"}{" "}
+                        ·{" "}
+                        {
+                          {
+                            waiting: "Waiting for verified email",
+                            queued: "Email queued",
+                            sent: "Email accepted by SMTP",
+                            retry: "Retry scheduled",
+                            failed: "Email failed",
+                            sending: "Sending email",
+                            skipped: "Email canceled",
+                          }[d.mail]
+                        }
+                      </span>
+                      <div className="row">
+                        {d.mail === "failed" && (
+                          <button
+                            className="btn"
+                            disabled={busy}
+                            onClick={() => run({ action: "retry", id: d.id })}
+                          >
+                            Retry email
+                          </button>
+                        )}
+                        {!d.award && (
+                          <button
+                            className="btn"
+                            disabled={busy}
+                            onClick={() => {
+                              if (confirm("Cancel this pending award?"))
+                                run({ action: "cancel", id: d.id });
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </details>
+              )}
               {b.links.length > 0 && (
                 <details>
                   <summary>Claim links ({b.links.length})</summary>
@@ -279,6 +371,8 @@ export default function Studio({ badges }) {
                           <button
                             className="btn"
                             onClick={() => {
+                              setReceipt(null);
+                              setMode("direct");
                               select(b.badge);
                               show(location.origin + "/claim/" + link.token);
                               copy(false);
@@ -346,7 +440,71 @@ export default function Studio({ badges }) {
             message("");
           }}
         >
-          {url ? (
+          {receipt ? (
+            <>
+              <h3>Batch processed</h3>
+              <p>
+                {receipt.issued} added to profiles · {receipt.pending} awaiting
+                sign-in · {receipt.skipped} duplicates or self-awards skipped
+              </p>
+              <span>
+                Check Direct awards for notification status. Email requires a
+                known address and a configured sender.
+              </span>
+              <button
+                className="btn primary"
+                onClick={() => {
+                  select(null);
+                  router.refresh();
+                }}
+              >
+                Done
+              </button>
+            </>
+          ) : !url && mode === "direct" ? (
+            <form
+              className="stack delivery-list"
+              onSubmit={(e) => {
+                e.preventDefault();
+                run({
+                  action: "issue",
+                  badge: selected,
+                  targets: new FormData(e.currentTarget).get("targets"),
+                });
+              }}
+            >
+              <strong>From @{issuer.login}</strong>
+              <label>
+                Emails or GitHub usernames
+                <textarea
+                  required
+                  name="targets"
+                  maxLength={30000}
+                  placeholder={"alex@example.org, @river-dev\nlee@example.org"}
+                />
+              </label>
+              <span className="delivery-note">
+                Paste up to 100 recipients separated by commas or new lines.
+                Matched badges appear on profiles immediately. Others wait for a
+                matching GitHub sign-in.
+              </span>
+              <span className="delivery-note">
+                {mailEnabled
+                  ? "Each recipient with a known address gets an email."
+                  : "SMTP is not configured. Email will be queued."}
+              </span>
+              <button className="btn primary" disabled={busy}>
+                {busy ? "Issuing…" : "Issue badges"}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setMode("link")}
+              >
+                Create a claim link instead
+              </button>
+            </form>
+          ) : url ? (
             <>
               <p>Share this link privately with your recipients.</p>
               <input

@@ -1,173 +1,74 @@
-"use client";
-import { useState } from "react";
 import Link from "next/link";
-import {
-  Search,
-  ArrowRight,
-  Plus,
-  Check,
-  LayoutGrid,
-  Github,
-  Code2,
-  Users,
-  PenLine,
-  Palette,
-  ArrowDownWideNarrow,
-  ChevronDown,
-  Award,
-} from "lucide-react";
-import { categories, pins } from "@/lib/pins.mjs";
 import { HeroArt, Pin } from "@/components/Art";
-import { Modal, useBoard } from "@/components/Shell";
-
-const filters = [LayoutGrid, Github, Code2, Users, PenLine, Palette];
+import { ArrowRight, Award, Mail, LayoutDashboard, Users } from "lucide-react";
 export default function Home() {
-  const { board, update, disabled } = useBoard();
-  const [query, search] = useState(""),
-    [category, filter] = useState(0),
-    [sort, order] = useState("Featured"),
-    [selected, select] = useState(null);
-  const visible = pins.filter(
-    (p) =>
-      (!category || p.category === categories[category]) &&
-      [p.name, p.description, p.category]
-        .join(" ")
-        .toLowerCase()
-        .includes(query.trim().toLowerCase()),
-  );
-  if (sort === "A to Z") visible.sort((a, b) => a.name.localeCompare(b.name));
-  if (sort === "Newest") visible.reverse();
-  const has = (id) => board.ids.includes(id);
-  function save(id) {
-    return update({
-      ids: has(id) ? board.ids.filter((n) => n !== id) : [...board.ids, id],
-    });
-  }
   return (
     <>
       <section className="hero">
         <div className="wrap intro">
           <div>
             <h1>
-              Your open source
+              Recognize your
               <br />
-              <em>pinboard.</em>
+              <em>contributors.</em>
             </h1>
             <p>
-              Create badges for contributors, collect achievements, and embed
-              your board in your GitHub profile.
+              Issue badges to your community by email or GitHub username.
+              Collect the badges you earn on a board of your own.
             </p>
             <div className="row">
-              <Link className="btn primary" href="/profile">
-                {board.ids.length ? "View my board" : "Build my board"}{" "}
-                <ArrowRight size={19} />
+              <Link className="btn primary" href="/studio">
+                <Award />
+                Issue badges
               </Link>
-              <Link className="btn" href="/studio">
-                <Award size={18} /> Create badge
+              <Link className="btn" href="/profile">
+                My profile <ArrowRight />
               </Link>
             </div>
           </div>
           <HeroArt />
         </div>
       </section>
-      <section className="wrap gallery" id="pins">
+      <section className="wrap gallery">
         <div className="between">
-          <h2>
-            Explore pins <small aria-live="polite">{visible.length}</small>
-          </h2>
-          <div className="row tools">
-            <label className="field">
-              <Search size={19} />
-              <input
-                type="search"
-                aria-label="Search pins"
-                value={query}
-                onChange={(e) => search(e.target.value)}
-                placeholder="Search pins…"
-              />
-            </label>
-            <label className="field sort">
-              <ArrowDownWideNarrow size={18} />
-              <select
-                aria-label="Sort pins"
-                value={sort}
-                onChange={(e) => order(e.target.value)}
-              >
-                {["Featured", "Newest", "A to Z"].map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-              <ChevronDown size={16} />
-            </label>
-          </div>
+          <h2>From issuer to profile</h2>
+          <Link href="/docs">How it works →</Link>
         </div>
-        <div className="filters">
-          {categories.map((name, i) => {
-            const Icon = filters[i];
-            return (
-              <button
-                key={name}
-                aria-pressed={category === i}
-                onClick={() => filter(i)}
-              >
-                <Icon size={17} />
+        <div className="journey">
+          {[
+            [
+              0,
+              Users,
+              "Create a badge",
+              "Issue as yourself or a GitHub organization you administer. Upload artwork or design your own.",
+              "/studio",
+            ],
+            [
+              2,
+              Mail,
+              "Award your team",
+              "Paste a list of emails and GitHub usernames. Track each award and its email notification.",
+              "/studio",
+            ],
+            [
+              3,
+              LayoutDashboard,
+              "Show your work",
+              "Choose earned badges from your profile and embed your board in a README or website.",
+              "/profile",
+            ],
+          ].map(([id, Icon, name, description, href]) => (
+            <Link key={id} href={href} className={"step theme" + id}>
+              <Pin id={id} />
+              <h3>
+                <Icon size={20} />
                 {name}
-              </button>
-            );
-          })}
-        </div>
-        <div className="grid">
-          {visible.map((p) => (
-            <article key={p.id} style={{ "--tint": p.color }}>
-              <button className="card" onClick={() => select(p)}>
-                <Pin id={p.id} />
-                <strong>{p.name}</strong>
-                <span>{p.category}</span>
-              </button>
-              <button
-                className="add"
-                disabled={disabled}
-                aria-label={(has(p.id) ? "Remove " : "Add ") + p.name}
-                aria-pressed={has(p.id)}
-                onClick={() => save(p.id)}
-              >
-                {has(p.id) ? <Check /> : <Plus />}
-              </button>
-            </article>
+              </h3>
+              <p>{description}</p>
+            </Link>
           ))}
         </div>
-        {!visible.length && (
-          <div className="center">
-            <p>No pins match these filters.</p>
-            <button
-              className="btn"
-              onClick={() => {
-                search("");
-                filter(0);
-              }}
-            >
-              Clear filters
-            </button>
-          </div>
-        )}
       </section>
-      {selected && (
-        <Modal title={selected.name} close={() => select(null)}>
-          <Pin id={selected.id} />
-          <strong>{selected.category}</strong>
-          <p>{selected.description}</p>
-          <button
-            className="btn primary"
-            disabled={disabled}
-            onClick={async () => {
-              if (await save(selected.id)) select(null);
-            }}
-          >
-            {has(selected.id) ? "Remove from board" : "Add to board"}
-          </button>
-          <Link href="/profile">View board →</Link>
-        </Modal>
-      )}
     </>
   );
 }

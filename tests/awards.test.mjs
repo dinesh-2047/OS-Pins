@@ -72,17 +72,19 @@ test("reject invalid artwork parameters, limits and handles", () => {
     assert.throws(() => invite(db, owner, { badge, ...invalid }));
 });
 test("board coordinates are bounded, removed stickers lose their positions", () => {
+  const a = crypto.randomUUID(),
+    second = crypto.randomUUID();
   const b = normalize({
     ...empty,
-    ids: [0, 1],
-    positions: { 0: { x: -3, y: 999, size: 400, rotation: 360 }, 2: {} },
+    ids: [a, second],
+    positions: { [a]: { x: -3, y: 999, size: 400, rotation: 360 }, 2: {} },
   });
   assert.deepEqual(b.positions, {
-    0: { x: 143, y: 257, size: 260, rotation: 180 },
+    [a]: { x: 143, y: 257, size: 260, rotation: 180 },
   });
-  assert.equal(layout(b)[1].size, 240);
+  assert.equal(layout(b)[second].size, 240);
   assert.throws(() =>
-    normalize({ ...empty, ids: [0], positions: { 0: { size: "big" } } }),
+    normalize({ ...empty, ids: [a], positions: { [a]: { size: "big" } } }),
   );
 });
 test("a new board has no active stickers", () =>

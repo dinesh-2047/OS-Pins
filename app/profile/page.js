@@ -1,93 +1,68 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { Plus, Share2, Pencil, Upload } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
+import { Share2, Pencil } from "lucide-react";
 import { useBoard, Modal } from "@/components/Shell";
 import { Board } from "@/components/Board";
-import Import from "@/components/Import";
+
 import Share from "@/components/Share";
 import { Sticker } from "@/components/Sticker";
 import { themes } from "@/lib/pins.mjs";
 export default function Profile() {
-  const { board, user, awards, guest, setGuest, disabled, update } = useBoard(),
+  const { board, user, awards, disabled, update } = useBoard(),
     [modal, open] = useState("");
+  const router = useRouter();
+  useEffect(() => {
+    if (!user) return;
+    const refresh = () => {
+      if (!document.hidden) router.refresh();
+    };
+    window.addEventListener("focus", refresh);
+    const timer = setInterval(refresh, 60000);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [user, router]);
   const close = () => open("");
+  if (!user)
+    return (
+      <section className="wrap center">
+        <h1>Your badge profile</h1>
+        <p>
+          Sign in to see awards sent to your GitHub username or verified email
+          addresses.
+        </p>
+        <Link className="btn primary" href="/signin">
+          Sign in with GitHub
+        </Link>
+      </section>
+    );
   return (
     <section className="wrap page">
       <div className="between">
-        <h1>My board</h1>
-        <div className="row">
-          <button className="btn" onClick={() => open("edit")}>
-            <Pencil />
-            Customize
-          </button>
-          <button className="btn" onClick={() => open("import")}>
-            <Upload />
-            Import
-          </button>
-          <Link className="btn" href="/#pins">
-            <Plus />
-            Add pins
-          </Link>
-          <button
-            className="btn primary"
-            disabled={!board.ids.length}
-            onClick={() => open("share")}
-          >
-            <Share2 />
-            Share
-          </button>
-        </div>
+        <h1>@{user.login}</h1>
+        <a href="#dashboard" className="btn">
+          My board · {board.ids.length} ↓
+        </a>
       </div>
       <p>
-        {user
-          ? board.published
-            ? "Public on the community page."
-            : "Private to your account."
-          : "Saved in this browser. "}
-        {!user && <Link href="/signin">Sign in to sync and publish.</Link>}
+        Your earned badges appear here automatically. Choose which ones to
+        display on your board.
       </p>
-      {guest && (
-        <button
-          className="btn"
-          disabled={disabled}
-          onClick={async () => {
-            if (
-              await update(
-                board.ids.length
-                  ? { ids: [...board.ids, ...guest.ids] }
-                  : { ...guest, published: false },
-              )
-            )
-              setGuest(null);
-          }}
-        >
-          Copy guest pins to this board
-        </button>
-      )}
-      <div className="identity">
-        <h2>{board.name || user?.login || "My pinboard"}</h2>
-        {board.bio && <p>{board.bio}</p>}
-      </div>
-      <Board
-        awards={awards}
-        board={board}
-        login={user?.login}
-        edit={update}
-        disabled={disabled}
-      />
-      <div className="between vault">
+      <div id="earned" className="between vault">
         <h2>
           Earned badges <small>{awards.length}</small>
         </h2>
         <Link className="btn" href="/studio">
-          Create badge →
+          Issue badges →
         </Link>
       </div>
       {!awards.length ? (
         <p>
-          Claim a badge using an invitation from its creator. Your awards will
-          appear here.
+          When an issuer awards your GitHub username or a verified email
+          address, the badge appears here automatically.
         </p>
       ) : (
         <div className="grid">
@@ -115,7 +90,39 @@ export default function Profile() {
           ))}
         </div>
       )}
-      {modal === "import" && <Import close={close} />}
+      <div id="dashboard" className="between vault">
+        <h2>My board</h2>
+        <div className="row">
+          <button className="btn" onClick={() => open("edit")}>
+            <Pencil />
+            Customize
+          </button>
+          <button
+            className="btn primary"
+            disabled={!board.ids.length}
+            onClick={() => open("share")}
+          >
+            <Share2 />
+            Share
+          </button>
+        </div>
+      </div>
+      <p>
+        {board.published
+          ? "Public on the community page."
+          : "Private to your account."}
+      </p>{" "}
+      <div className="identity">
+        {board.name && <h2>{board.name}</h2>}
+        {board.bio && <p>{board.bio}</p>}
+      </div>
+      <Board
+        awards={awards}
+        board={board}
+        login={user?.login}
+        edit={update}
+        disabled={disabled}
+      />
       {modal === "edit" && (
         <Modal title="Customize board" close={close}>
           <form

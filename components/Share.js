@@ -7,15 +7,7 @@ export default function Share({ close }) {
   const [notice, message] = useState(""),
     [format, set] = useState("Link");
   const live = board.published && user;
-  const snapshot = !board.ids.some((id) => typeof id === "string");
-  const url =
-    location.origin +
-    (live
-      ? "/u/" + user.login
-      : "/share#" +
-        encodeURIComponent(JSON.stringify(board))
-          .replaceAll("(", "%28")
-          .replaceAll(")", "%29"));
+  const url = live ? location.origin + "/u/" + user.login : "";
   const image = live ? location.origin + "/board/" + user.login + ".png" : "";
   const formats = live
     ? {
@@ -25,10 +17,7 @@ export default function Share({ close }) {
         Iframe: `<iframe src="${url}?embed=1" title="OS Pins" style="width:100%;aspect-ratio:3;border:0"></iframe>`,
         PNG: image,
       }
-    : {
-        Link: url,
-        Iframe: `<iframe src="${url.replace("/share#", "/share?embed=1#")}" title="OS Pins" style="width:100%;aspect-ratio:3;border:0"></iframe>`,
-      };
+    : {};
   async function download() {
     try {
       const link = document.createElement("a");
@@ -51,9 +40,7 @@ export default function Share({ close }) {
       <p>
         {live
           ? "Your board is public. Choose Markdown for GitHub and GitLab READMEs. Image caches may delay updates."
-          : snapshot
-            ? "Snapshot links include your profile and pins. Publish for a live README image."
-            : "Publish to share a live board with verified awards, or download an image."}
+          : "Publish to share a live board with verified awards, or download an image."}
       </p>
       {user && (
         <button
@@ -68,7 +55,7 @@ export default function Share({ close }) {
           {live ? "Unpublish" : "Publish to Community as @" + user.login}
         </button>
       )}
-      {(live || snapshot) && (
+      {live && (
         <>
           <label className="stack">
             Share format

@@ -7,19 +7,22 @@ export default function Signin() {
     <section className="wrap center">
       <Pin id={2} />
       <h1>Sign in to OS Pins</h1>
-      <p>Sync your collection and publish your board with GitHub.</p>
+      <p>
+        GitHub verifies your username, email addresses and organization roles so
+        OS Pins can match awards and check issuer permissions.
+      </p>
       {config() ? (
         <a href="/api/auth/github" className="btn primary">
           Continue with GitHub
         </a>
       ) : (
         <p>
-          GitHub sign-in is unavailable on this installation. Guest boards save
-          in this browser.
+          GitHub sign-in is unavailable on this installation. The host must
+          configure GitHub OAuth.
         </p>
       )}
       <p>
-        <Link href="/profile">Continue to my board →</Link>
+        <Link href="/">Back to home →</Link>
       </p>
     </section>
   );

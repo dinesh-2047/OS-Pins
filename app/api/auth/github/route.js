@@ -13,6 +13,7 @@ export function GET(req) {
   const url = new URL("https://github.com/login/oauth/authorize");
   url.search = new URLSearchParams({
     state,
+    scope: "user:email read:org",
     client_id: cfg.id,
     redirect_uri: cfg.url,
   });
